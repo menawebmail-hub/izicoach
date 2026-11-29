@@ -496,7 +496,7 @@ oxlint 364 (= main). Not checked with real data (no production access).
 ---
 
 ## BUG-COBROS-08 — After Renovar Combo the card adds the finished combo to the new one (4/4/4/4, «4 de 8»)
-**Status:** FIXED on branch `fix/combo-renewal-counters` (not committed / not deployed yet)  
+**Status:** FIXED and DEPLOYED 2026-11-27 — `d2e2fbc` merged via PR menawebmail-hub/izicoach#6 as `main` `8f93dec`; production bundle `index-BGKOPp9e.js` (sha256 = local build of main)  
 **Area:** `isComboClosed`, `getAccountCounters` (Cobros card, Detalles de Pagos, Student Portal Estado de Cuenta, Dashboard «Combos a renovar»)  
 **Priority:** Medium
 

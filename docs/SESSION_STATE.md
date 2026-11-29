@@ -1,11 +1,11 @@
 SESSION_STATE.md — IziCoach
 
-# Current task — BUG-COBROS-08 Renovar Combo counters: IMPLEMENTED, awaiting authorization (2026-11-27)
+# Last task — BUG-COBROS-08 Renovar Combo counters: DONE (merged and deployed 2026-11-27)
 
-- Branch `fix/combo-renewal-counters` from `main` `aa2b376`; uncommitted changes: `src/App.jsx` (`isComboClosed`,
-  `getAccountCounters`), new `src/schedule/comboRenewal.test.js`, docs. Details in docs/BUGS.md BUG-COBROS-08.
-- Verified: unit 236/236, local harness combo-renewal (3, fail on main), build, oxlint 364. Not checked with real data.
-- Next: owner authorization for commit / push / PR / merge / deploy. No SQL, no production writes.
+- PR menawebmail-hub/izicoach#6 merged into `main` as `8f93dec` (branch `fix/combo-renewal-counters`, `d2e2fbc`);
+  production serves `index-BGKOPp9e.js` on izicoach.app and app.izicoach.app (sha256 = local build of main). Details in
+  docs/BUGS.md BUG-COBROS-08.
+- Not verified signed in with real data (Gaby Garelli).
 
 # Previous task — BUG-AGENDA-07 grey "Sin pagar" from another class's combo: DONE (merged and deployed 2026-11-26)
 
