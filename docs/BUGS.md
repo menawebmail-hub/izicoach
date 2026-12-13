@@ -480,6 +480,8 @@ email). So tapping the tile never let anyone join.
   LINK / CÓDIGO / «Copiar link», only on success. QR built by `uqr@0.1.3` (MIT, zero deps; ecc M, 4-module quiet zone)
   through `inviteQrPath` → one SVG path, no injected markup. The sheet got `maxHeight:90%` + scroll so small screens
   (375×667) still reach «Cerrar».
+- CÓDIGO box: the 32-character server code was cut off on phones (font 32, letter-spacing 6). Now font 20,
+  letter-spacing 1.5, wraps (`break-all`); full code centered in 2 lines at 320/375/390/430 px. Style only.
 - Unchanged: `create_student_invite` / `accept_student_invite`, the «no email» error state, the Alumnos card INVITAR
   button, no backend / SQL. Bundle: +10.1 kB raw / +4.4 kB gzip (net, after removing the old sheet).
 

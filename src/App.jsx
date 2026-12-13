@@ -4345,7 +4345,7 @@ function InviteModal({ student, onClose }) {
             </div>
             <div style={{background:"#F5F5F5",borderRadius:12,padding:"14px 16px",marginBottom:16,textAlign:"center"}}>
               <div style={{fontSize:11,fontWeight:700,color:C.mutedDark,marginBottom:8}}>CÓDIGO</div>
-              <div style={{fontSize:32,fontWeight:900,color:C.text,letterSpacing:6}}>{code}</div>
+              <div style={{fontSize:20,fontWeight:900,color:C.text,letterSpacing:1.5,lineHeight:1.35,wordBreak:"break-all",overflowWrap:"anywhere"}}>{code}</div>
             </div>
             <button onClick={()=>{
               const doCopy=()=>{
