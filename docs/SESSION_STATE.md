@@ -1,6 +1,34 @@
 SESSION_STATE.md — IziCoach
 
-# Last task — BUG-COBROS-08 Renovar Combo counters: DONE (merged and deployed 2026-11-27)
+# Last task — BUG-INVITE-01 Home «INVITAR ALUMNOS» → student picker + real QR: DONE (merged and deployed 2026-12-12), final registration test pending
+
+- PR menawebmail-hub/izicoach#7 merged into `main` as `816782c` (branch `feat/home-invite-student-qr`: `6e7ca1d` picker +
+  QR, `9da2847` CÓDIGO box wraps on phones); production serves `index-B50diMQS.js` on app.izicoach.app (izicoach.app
+  redirects there; sha256 = local build of `816782c`). Details in docs/BUGS.md BUG-INVITE-01.
+- Verified: unit tests 238/238, build, oxlint 364; local harness `home-invite-tile.jsdom.test.mjs` 5/5; Vercel Preview
+  in Rodri QA (picker, QR Home = QR ficha, Copiar link, `/?invite=` shows «Invitado por Rodri» without session); in
+  production (Rodri QA, 2026-12-12) the QR for «TEST QR Portal» from Home and from the ficha is identical and decodes to
+  `https://app.izicoach.app/?invite=367d381e…041c`; full code in 2 lines at 320/375/430 px; no writes (`students` rev 85,
+  `invites` 20, TEST invite `used:false`).
+- PENDING: final registration test in production with Rodri's TEST student «TEST QR Portal» (id 1797128411152, email
+  `menawebmail+rodri@gmail.com`): scan the QR on a phone → Crear cuenta with that email → confirm email → Student Portal
+  linked to Rodri → card shows «APP ACTIVA», invite `used:true`. Real phone camera scan not yet verified.
+- Keep the TEST student until that test is done. Cleanup later, each step authorized: Supabase Auth user, `invites` row
+  (SQL; no client delete policy), student in the app.
+
+# Pending (independent) — 25 pre-existing failures in the local harness `.local-tests/` (found 2026-12-12)
+
+Same 25 failures (447/472) with `origin/main` `8f93dec` src and with BUG-INVITE-01, so not caused by it. Not fixed on
+purpose (owner: separate task). Groups:
+- PGlite migration pre/post checks (`migration-c.pglite`, `pending-invite-prod-sql.pglite`):
+  pre-check / functional / post-check / apply rows.
+- Parity vs the old reference bundle 56210bb (`portal-mensual-parity`): coach PaymentCard + Historial (13 students),
+  portal non-mensual students (Martina, Individual Test).
+- Corrupt class days (`combo-pago-ui.jsdom`, `class-days-real-components`): «[combo UI 10]», «[combo UI 13]», «[jsdom, real PagoModal]
+  clase con days corruptos».
+Likely harness drift (stale reference bundle / migrations moved on), not verified.
+
+# Previous task — BUG-COBROS-08 Renovar Combo counters: DONE (merged and deployed 2026-11-27)
 
 - PR menawebmail-hub/izicoach#6 merged into `main` as `8f93dec` (branch `fix/combo-renewal-counters`, `d2e2fbc`);
   production serves `index-BGKOPp9e.js` on izicoach.app and app.izicoach.app (sha256 = local build of main). Details in

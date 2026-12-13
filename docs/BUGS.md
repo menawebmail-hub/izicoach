@@ -459,6 +459,48 @@ Past dates, dates with attendance, reprogrammed or arriving dates, resume (pause
 
 ---
 
+## BUG-INVITE-01 — Home «INVITAR ALUMNOS» opened a fake general invite (decorative QR, dead /join link)
+**Status:** Fixed — PR menawebmail-hub/izicoach#7 merged as `816782c` and deployed 2026-12-12 (`index-B50diMQS.js`); final registration test in production pending  
+**Area:** Dashboard quick action «INVITAR ALUMNOS», App `showInvite`, `InviteModal`, new `InviteStudentPicker`, `src/invites/inviteQr.js`  
+**Priority:** Medium
+
+### Root cause
+The tile was wired (`onInvite` → `setShowInvite(true)`) and did open the inline «Invitá a tus alumnos» sheet, but that
+sheet was a mock-up: the QR was a decorative SVG pattern (not scannable), the link `https://izicoach.app/join/<coach-name>`
+pointed to a route the app does not have, «Email» had no handler. There is no coach-level (general) invite in the
+backend: real invites are per student (`create_student_invite(p_student_id)` → `origin/?invite=<code>`, student needs an
+email). So tapping the tile never let anyone join.
+
+### Fix (owner's choice: «QR por alumno»)
+- The tile opens `InviteStudentPicker`: the coach's active students (`isStudentActive`), sorted by name, with a search
+  box, scrollable list, empty state «Todavía no tenés alumnos activos…». Picking a student opens the existing
+  `InviteModal` for that student (same `inviteTarget` state the Alumnos card INVITAR uses).
+- The fake general sheet was removed (no longer reachable; no dead code kept). `showInvite` now drives the picker.
+- `InviteModal` shows a real, scannable QR of its existing link (`window.location.origin + "/?invite=" + code`) above
+  LINK / CÓDIGO / «Copiar link», only on success. QR built by `uqr@0.1.3` (MIT, zero deps; ecc M, 4-module quiet zone)
+  through `inviteQrPath` → one SVG path, no injected markup. The sheet got `maxHeight:90%` + scroll so small screens
+  (375×667) still reach «Cerrar».
+- CÓDIGO box: the 32-character server code was cut off on phones (font 32, letter-spacing 6). Now font 20,
+  letter-spacing 1.5, wraps (`break-all`); full code centered in 2 lines at 320/375/390/430 px. Style only.
+- Unchanged: `create_student_invite` / `accept_student_invite`, the «no email» error state, the Alumnos card INVITAR
+  button, no backend / SQL. Bundle: +10.1 kB raw / +4.4 kB gzip (net, after removing the old sheet).
+
+### Tests
+`src/invites/inviteQr.test.js` (matrix → path, quiet zone, distinct codes). Local harness (git-excluded)
+`.local-tests/home-invite-tile.jsdom.test.mjs`: tile → picker (active only, sorted, search, no results) → InviteModal
+with the right `p_student_id`, QR decoded with jsQR == invite URL; no-email error without QR; no active students; Alumnos
+card INVITAR still opens InviteModal with a decodable QR; two students → two codes, each QR decodes to its own
+link and «Copiar link» copies that link. Rest of the harness: same 25 failures as `origin/main` (pre-existing). Not checked with a real phone camera or real accounts.
+
+---
+
+### Production (2026-12-12)
+- Merged as `816782c` (`6e7ca1d` + `9da2847`); app.izicoach.app serves `index-B50diMQS.js`, sha256 = local build of `816782c`.
+- Rodri QA: QR for «TEST QR Portal» from Home and from the ficha identical, decodes to
+  `https://app.izicoach.app/?invite=<code>`; full CÓDIGO in 2 lines at 320/375/430 px; no writes.
+- Pending: final registration test (phone scan → Crear cuenta → confirm email → Student Portal → «APP ACTIVA»,
+  invite `used:true`) with Rodri's TEST student; then cleanup (Auth user, `invites` row via SQL, student) when authorized.
+
 ## BUG-AGENDA-07 — A mensual class reads grey "Sin pagar" (and locks Asistencia) because of another class's combo
 **Status:** FIXED and DEPLOYED 2026-11-26 — `630ff7c` merged via PR menawebmail-hub/izicoach#5 as `main` `b7a0a94`; production bundle `index-Du1o6QCI.js` (sha256 = local build of main)  
 **Area:** Agenda grey cards (day + week view), Asistencia lock, Renovar Combo, Pausar → end of package (`isNextComboPending`)  
