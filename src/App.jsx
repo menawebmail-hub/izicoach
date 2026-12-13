@@ -16,6 +16,7 @@ import { AccountLockout } from "./auth/AccountLockout.jsx";
 import { buildCobrosReportXlsx, cobrosReportFileName, cobrosEstadoColor, COBROS_REPORT_COLORS, XLSX_MIME } from "./exports/cobrosReportXlsx.js";
 import { classPaymentLimits, isPayableClassQuantity } from "./payments/classPaymentLimits.js";
 import { loadChatGroups, saveChatGroups } from "./chat/chatGroupsStorage.js";
+import { inviteQrPath } from "./invites/inviteQr.js";
 import { resolveRescheduleChain, resolveComboDateStatus, traceRescheduleHistory } from "./schedule/rescheduleChain.js";
 import { applyReleaseToClassRow, applyReleaseToCombo, countAttendedSlots, findPendingReleaseCompletions, releaseMessage, releaseStateOf, resolveReleasableDate } from "./schedule/releaseReprogrammedDate.js";
 import { applyFusedRepairToClassRow, findFusedGroups, fusedMessage, planFusedRepair, rescheduleDestinationConflict, shortDate } from "./schedule/fusedChains.js";
@@ -4317,7 +4318,7 @@ function InviteModal({ student, onClose }) {
   const url=window.location.origin+"/?invite="+code;
   return (
     <div style={{position:"fixed",top:0,left:0,right:0,bottom:0,background:"rgba(0,0,0,0.5)",zIndex:999,display:"flex",alignItems:"flex-end"}}>
-      <div style={{background:"#fff",borderRadius:"24px 24px 0 0",padding:"28px 20px 44px",width:"100%",boxSizing:"border-box"}}>
+      <div style={{background:"#fff",borderRadius:"24px 24px 0 0",padding:"28px 20px 44px",width:"100%",boxSizing:"border-box",maxHeight:"90%",overflowY:"auto"}}>
         <div style={{width:40,height:4,borderRadius:2,background:"#DDE3F0",margin:"0 auto 20px"}}></div>
         <div style={{fontWeight:900,fontSize:18,color:C.text,marginBottom:4}}>Invitar a {student.name}</div>
         <div style={{fontSize:13,color:C.mutedDark,marginBottom:20}}>Compartí este link para que el alumno se registre.</div>
@@ -4329,6 +4330,15 @@ function InviteModal({ student, onClose }) {
         )}
         {status==="success"&&(
           <div>
+            {(()=>{const qr=inviteQrPath(url);return (
+              <div style={{background:"#F5F5F5",borderRadius:12,padding:"14px 16px",marginBottom:12,textAlign:"center"}}>
+                <div style={{fontSize:11,fontWeight:700,color:C.mutedDark,marginBottom:8}}>ESCANEÁ PARA UNIRTE</div>
+                <svg data-invite-qr="" role="img" aria-label={"QR de invitación para "+student.name} width="184" height="184" viewBox={"0 0 "+qr.size+" "+qr.size} shapeRendering="crispEdges" style={{display:"block",margin:"0 auto",borderRadius:8,background:"#fff"}}>
+                  <rect width={qr.size} height={qr.size} fill="#fff"/>
+                  <path d={qr.d} fill="#000"/>
+                </svg>
+              </div>
+            );})()}
             <div style={{background:C.blueL,borderRadius:12,padding:"14px 16px",marginBottom:12}}>
               <div style={{fontSize:11,fontWeight:700,color:C.mutedDark,marginBottom:6}}>LINK</div>
               <div style={{fontSize:13,color:C.blue2,fontWeight:600,wordBreak:"break-all"}}>{url}</div>
@@ -4352,6 +4362,44 @@ function InviteModal({ student, onClose }) {
           </div>
         )}
         <button onClick={onClose} style={{width:"100%",padding:"13px",borderRadius:14,border:"none",background:"#F5F5F5",color:C.mutedDark,fontSize:14,cursor:"pointer",fontWeight:600}}>Cerrar</button>
+      </div>
+    </div>
+  );
+}
+
+// Home «INVITAR ALUMNOS»: invites are per student (create_student_invite), so the tile first asks which
+// student, then App opens the regular InviteModal for that one. Same sheet + StudentSearch row look.
+function InviteStudentPicker({ students, onPick, onClose }) {
+  const [query,setQuery]=useState("");
+  const q=query.trim().toLowerCase();
+  const list=students.filter(s=>!q||(s.name||"").toLowerCase().includes(q)).sort((a,b)=>(a.name||"").localeCompare(b.name||"","es"));
+  return (
+    <div style={{position:"fixed",top:0,left:0,right:0,bottom:0,background:"rgba(0,0,0,0.5)",zIndex:999,display:"flex",alignItems:"flex-end"}}>
+      <div style={{background:"#fff",borderRadius:"24px 24px 0 0",padding:"28px 20px 44px",width:"100%",boxSizing:"border-box",maxHeight:"90%",display:"flex",flexDirection:"column"}}>
+        <div style={{width:40,height:4,borderRadius:2,background:"#DDE3F0",margin:"0 auto 20px",flexShrink:0}}></div>
+        <div style={{fontWeight:900,fontSize:18,color:C.text,marginBottom:4}}>Invitar alumnos</div>
+        <div style={{fontSize:13,color:C.mutedDark,marginBottom:16}}>Elegí a qué alumno querés invitar. Cada alumno recibe su propio link y QR.</div>
+        {students.length===0?(
+          <div style={{padding:"16px 14px",marginBottom:16,borderRadius:12,background:"#F5F5F5",fontSize:13,color:C.mutedDark,textAlign:"center"}}>Todavía no tenés alumnos activos. Agregá un alumno para poder invitarlo.</div>
+        ):(
+          <>
+            <div style={{position:"relative",marginBottom:10,flexShrink:0}}>
+              <input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Buscar alumno..." style={{width:"100%",padding:"11px 36px 11px 14px",borderRadius:12,border:"1.5px solid "+C.border,fontSize:16,boxSizing:"border-box",background:C.bg,color:C.text,outline:"none"}}/>
+              {query&&<button onClick={()=>setQuery("")} style={{position:"absolute",right:10,top:"50%",transform:"translateY(-50%)",background:"none",border:"none",cursor:"pointer",color:C.mutedDark,fontSize:18}}>×</button>}
+            </div>
+            <div style={{flex:1,minHeight:0,overflowY:"auto",borderRadius:12,border:"1.5px solid "+C.border,marginBottom:16}}>
+              {list.length===0?<div style={{padding:"12px 14px",fontSize:13,color:C.mutedDark}}>No se encontraron alumnos</div>
+              :list.map(s=>(
+                <div key={s.id} onClick={()=>onPick(s)} style={{display:"flex",alignItems:"center",gap:12,padding:"10px 14px",borderBottom:"1px solid "+C.border,cursor:"pointer"}}>
+                  <div style={{width:34,height:34,borderRadius:"50%",background:"linear-gradient(135deg,"+C.blue2+","+C.blue3+")",display:"flex",alignItems:"center",justifyContent:"center",fontSize:11,fontWeight:700,color:C.white,flexShrink:0}}>{s.avatar||(s.name||"?").trim()[0]?.toUpperCase()}</div>
+                  <div style={{flex:1,textAlign:"left"}}><div style={{fontWeight:600,fontSize:14,color:C.text}}>{s.name}</div></div>
+                  <div style={{background:C.blue2,borderRadius:8,padding:"5px 12px",color:C.white,fontSize:12,fontWeight:700}}>Invitar</div>
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+        <button onClick={onClose} style={{width:"100%",padding:"13px",borderRadius:14,border:"none",background:"#F5F5F5",color:C.mutedDark,fontSize:14,cursor:"pointer",fontWeight:600,flexShrink:0}}>Cerrar</button>
       </div>
     </div>
   );
@@ -12421,80 +12469,9 @@ export default function App() {
         {showNewClass&&<NewClassModal onClose={()=>{setShowNewClass(false);if(classes.length===0)setTab("agenda");}} onSave={handleSaveClass} existingClasses={xClasses} students={students} dateLabel="Nueva clase" onCreateStudent={(d)=>setStudents(p=>[...p,d])} courts={courts} packages={packages} onAddPackage={(pkg)=>setPackages(p=>[...p,pkg])}/>}
         {showNewStudent&&<NewStudentModal onClose={()=>setShowNewStudent(false)} onSave={(d)=>setStudents(p=>[...p,{id:Date.now(),...d}])}/>}
         {showConfig&&<ConfigScreen onClose={()=>{setShowConfig(false);setConfigInitialTab(null);}} courts={courts} setCourts={setCourts} packages={packages} setPackages={setPackages} families={families} setFamilies={setFamilies} students={students} onUpdateStudent={updateStudent} onAddStudent={(s)=>setStudents(p=>[...p,s])} coachProfile={coachProfile} onSaveProfile={saveCoachProfile} initialTab={configInitialTab}/>}
-        {showInvite&&(
-          <div style={{position:"fixed",top:0,left:0,right:0,bottom:0,background:"rgba(0,0,0,0.55)",zIndex:999,display:"flex",alignItems:"flex-end"}}>
-            <div style={{background:C.white,borderRadius:"24px 24px 0 0",width:"100%",maxHeight:"90%",overflowY:"auto",boxSizing:"border-box",padding:"28px 20px 36px"}}>
-              <div style={{fontWeight:900,fontSize:20,color:C.text,marginBottom:4}}>Invitá a tus alumnos</div>
-              <div style={{fontSize:13,color:C.mutedDark,marginBottom:20}}>El alumno escanea el QR o usa el link para registrarse y conectarse con vos automáticamente.</div>
-
-              {/* QR Code SVG */}
-              <div style={{background:C.bg,borderRadius:16,padding:"20px",textAlign:"center",marginBottom:16}}>
-                <div style={{fontSize:12,color:C.mutedDark,marginBottom:12,fontWeight:600}}>ESCANEÁ PARA UNIRTE</div>
-                <div style={{display:"inline-block",background:"#fff",padding:12,borderRadius:12,border:"2px solid "+C.border}}>
-                  <svg width="160" height="160" viewBox="0 0 160 160">
-                    {/* QR pattern - simplified visual */}
-                    {[...Array(16)].map((_,row)=>[...Array(16)].map((_,col)=>{
-                      // Create a deterministic pattern based on coach name
-                      const hash=(row*16+col+row*col)%7;
-                      const isFinder=(row<3&&col<3)||(row<3&&col>12)||(row>12&&col<3);
-                      const isData=hash<3;
-                      return (isFinder||isData)?(
-                        <rect key={`${row}-${col}`} x={col*10} y={row*10} width={9} height={9} fill="#1A237E" rx={1}/>
-                      ):null;
-                    }))}
-                    {/* Finder patterns */}
-                    <rect x={0} y={0} width={30} height={30} fill="none" stroke="#1A237E" strokeWidth={3} rx={3}/>
-                    <rect x={130} y={0} width={30} height={30} fill="none" stroke="#1A237E" strokeWidth={3} rx={3}/>
-                    <rect x={0} y={130} width={30} height={30} fill="none" stroke="#1A237E" strokeWidth={3} rx={3}/>
-                    <rect x={10} y={10} width={10} height={10} fill="#1A237E"/>
-                    <rect x={140} y={10} width={10} height={10} fill="#1A237E"/>
-                    <rect x={10} y={140} width={10} height={10} fill="#1A237E"/>
-                    {/* Logo in center */}
-                    <rect x={65} y={65} width={30} height={30} fill="#fff" rx={4}/>
-                    <text x={80} y={85} textAnchor="middle" fontSize={10} fontWeight="900" fill={C.blue2}>izi</text>
-                  </svg>
-                </div>
-                <div style={{fontSize:11,color:C.mutedDark,marginTop:10}}>Coach: {coachProfile.name}</div>
-              </div>
-
-              {/* Link */}
-              <div style={{fontSize:12,fontWeight:700,color:C.mutedDark,marginBottom:8}}>O COMPARTÍ EL LINK</div>
-              <div style={{background:C.blueL,borderRadius:12,padding:"12px 14px",display:"flex",alignItems:"center",gap:10,marginBottom:8}}>
-                <div style={{flex:1,fontSize:12,color:C.blue2,fontWeight:600,wordBreak:"break-all"}}>
-                  {"https://izicoach.app/join/"+coachProfile.name.toLowerCase().replace(/\s+/g,"-")}
-                </div>
-                <button onClick={()=>{
-                  const link="https://izicoach.app/join/"+coachProfile.name.toLowerCase().replace(/\s+/g,"-");
-                  navigator.clipboard?.writeText(link).catch(()=>{});
-                }} style={{background:C.blue2,border:"none",borderRadius:8,padding:"8px 12px",color:"#fff",fontSize:12,cursor:"pointer",fontWeight:700,flexShrink:0}}>Copiar</button>
-              </div>
-
-              {/* Share buttons */}
-              <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginBottom:16}}>
-                {[
-                  {label:"📱 WhatsApp",bg:"#25D366",msg:"Únete a mis clases en izicoach: https://izicoach.app/join/"+coachProfile.name.toLowerCase().replace(/\s+/g,"-")},
-                  {label:"✉️ Email",bg:C.blue2,msg:""},
-                ].map(s=>(
-                  <button key={s.label} onClick={()=>{
-                    if(s.label.includes("WhatsApp")){
-                      window.open("https://wa.me/?text="+encodeURIComponent(s.msg),"_blank");
-                    }
-                  }} style={{padding:"11px",borderRadius:12,border:"none",background:s.bg,color:"#fff",fontSize:13,cursor:"pointer",fontWeight:700}}>{s.label}</button>
-                ))}
-              </div>
-
-              {/* Info */}
-              <div style={{background:"#E8F5E9",borderRadius:12,padding:"12px 14px",marginBottom:16,display:"flex",gap:10}}>
-                <span style={{fontSize:18}}>ℹ️</span>
-                <div style={{fontSize:12,color:"#2E7D32",lineHeight:1.5}}>
-                  Cuando el alumno escanea el QR o abre el link, se registra automáticamente y queda conectado con vos. Podés ver sus clases, cobros y chatear desde la app.
-                </div>
-              </div>
-
-              <button onClick={()=>setShowInvite(false)} style={{width:"100%",padding:"13px",borderRadius:12,border:"none",background:C.bg,color:C.mutedDark,fontSize:14,cursor:"pointer",fontWeight:700}}>Cerrar</button>
-            </div>
-          </div>
-        )}
+        {/* Home «INVITAR ALUMNOS»: pick an active student, then the per-student InviteModal (real link + QR).
+            Replaces the former general sheet (decorative QR, /join link with no route). */}
+        {showInvite&&<InviteStudentPicker students={students.filter(isStudentActive)} onClose={()=>setShowInvite(false)} onPick={(s)=>{setShowInvite(false);setInviteTarget(s);}}/>}
       </div>
       <NavBar tabs={coachTabs} active={tab} onSelect={(t)=>{setTab(t);}} zIdx={100} badges={{chat:Object.values(unreadChats).reduce((a,b)=>a+b,0)||0}}/>
       <SyncStatusBanner coachId={user?.id} C={C} rawSetters={rawSetters} isStillActive={()=>activeIdentityRef.current===user?.id}/>

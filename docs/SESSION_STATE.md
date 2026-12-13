@@ -1,6 +1,33 @@
 SESSION_STATE.md — IziCoach
 
-# Current task — BUG-COBROS-08 Renovar Combo counters: IMPLEMENTED, awaiting authorization (2026-11-27)
+# Current task — BUG-INVITE-01 Home «INVITAR ALUMNOS» → student picker + real QR: COMMITTED + PR for review, not merged / not deployed (2026-12-12)
+
+- Branch `feat/home-invite-student-qr` from `origin/main` `8f93dec`; uncommitted changes: `src/App.jsx`
+  (`InviteStudentPicker`, QR block in `InviteModal`, fake general sheet removed), new `src/invites/inviteQr.js` +
+  `inviteQr.test.js`, `package.json` / `package-lock.json` (`uqr@0.1.3`), docs. Details in docs/BUGS.md BUG-INVITE-01.
+- Verified: unit tests 238/238, build, oxlint 364 (unchanged); local harness `home-invite-tile.jsdom.test.mjs` 5/5
+  (QR decoded with jsQR; two students → two codes, each QR = own link; Copiar link copies it); rest of the local
+  harness 447/472 on both `origin/main` and this branch, the same 25 pre-existing failures (PGlite migration checks,
+  portal/coach parity vs the old reference bundle, PagoModal corrupt-days); browser pane probe with synthetic TEST data (375×812 and 375×667).
+- Not verified: real phone camera scan, real accounts, production. Local `main` still has the unpushed docs commit
+  `3d7cd96` (SESSION_STATE/BUGS for BUG-COBROS-08); expect a docs-only conflict in this file when both land.
+- Owner authorized commit + push + PR (2026-12-12). Merge and production deploy still need the owner's approval, after
+  real-phone tests on the Vercel Preview. Do not touch local `main` `3d7cd96` or resolve the docs conflict without
+  authorization.
+
+# Pending (independent) — 25 pre-existing failures in the local harness `.local-tests/` (found 2026-12-12)
+
+Same 25 failures (447/472) with `origin/main` `8f93dec` src and with BUG-INVITE-01, so not caused by it. Not fixed on
+purpose (owner: separate task). Groups:
+- PGlite migration pre/post checks (`migration-c.pglite`, `pending-invite-prod-sql.pglite`):
+  pre-check / functional / post-check / apply rows.
+- Parity vs the old reference bundle 56210bb (`portal-mensual-parity`): coach PaymentCard + Historial (13 students),
+  portal non-mensual students (Martina, Individual Test).
+- Corrupt class days (`combo-pago-ui.jsdom`, `class-days-real-components`): «[combo UI 10]», «[combo UI 13]», «[jsdom, real PagoModal]
+  clase con days corruptos».
+Likely harness drift (stale reference bundle / migrations moved on), not verified.
+
+# Previous task — BUG-COBROS-08 Renovar Combo counters (merged 8f93dec and deployed 2026-11-27)
 
 - Branch `fix/combo-renewal-counters` from `main` `aa2b376`; uncommitted changes: `src/App.jsx` (`isComboClosed`,
   `getAccountCounters`), new `src/schedule/comboRenewal.test.js`, docs. Details in docs/BUGS.md BUG-COBROS-08.
