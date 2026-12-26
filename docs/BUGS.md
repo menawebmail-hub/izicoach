@@ -739,3 +739,26 @@ Committed in `29381a5` (Asistencia-only notices UI in `85d0630`). The student po
 Tests to add: single-date weekday swap (reprograms only that date, prevention respected), ambiguous change refused, all-classes weekday change with unpaid / partly paid / fully paid combos, past attended dates kept, reprogrammed and added dates not moved, group classes.
 
 ---
+
+---
+
+## BUG-SETTINGS-01 — Configuración (coach): controls that looked real but did nothing
+
+### Root cause
+`ConfigScreen` (`src/App.jsx`) was partly a mockup: «Actualizar contraseña» had no `onClick`; the «Facturación» card
+showed a hard-coded «Plan actual: Pro» with dead links; the «Notif.» toggles were local state with no notifications
+behind them.
+
+### Fix
+- Password change wired through `src/auth/changePassword.js`: the current password is checked on a temporary client with
+  no persisted session (the app's session and auth listener are not touched), that session is closed with `scope: local`,
+  then `updateUser`.
+- «Facturación» card and «Notif.» tab removed until those features exist.
+
+### Verification
+`src/auth/changePassword.test.js` (4); `npm test` 242/242; build; oxlint 364 (unchanged); local harness 452/477, 25
+failures (same count as the known pre-existing ones). Browser preview with synthetic data and stubbed auth endpoints:
+wrong current password refused, correct one updates and clears the fields. **Not verified** against real Supabase Auth.
+
+### Not included
+The student portal's password form still ignores «Contraseña actual». No «Olvidé mi contraseña» flow exists.

@@ -17,6 +17,7 @@ import { buildCobrosReportXlsx, cobrosReportFileName, cobrosEstadoColor, COBROS_
 import { classPaymentLimits, isPayableClassQuantity } from "./payments/classPaymentLimits.js";
 import { loadChatGroups, saveChatGroups } from "./chat/chatGroupsStorage.js";
 import { inviteQrPath } from "./invites/inviteQr.js";
+import { changePassword } from "./auth/changePassword.js";
 import { resolveRescheduleChain, resolveComboDateStatus, traceRescheduleHistory } from "./schedule/rescheduleChain.js";
 import { applyReleaseToClassRow, applyReleaseToCombo, countAttendedSlots, findPendingReleaseCompletions, releaseMessage, releaseStateOf, resolveReleasableDate } from "./schedule/releaseReprogrammedDate.js";
 import { applyFusedRepairToClassRow, findFusedGroups, fusedMessage, planFusedRepair, rescheduleDestinationConflict, shortDate } from "./schedule/fusedChains.js";
@@ -2878,11 +2879,19 @@ function ConfigScreen({ onClose, courts, setCourts, packages, setPackages, famil
   const [profSaving,setProfSaving]=useState(false);
   const [profError,setProfError]=useState(false);
   const [oldPass,setOldPass]=useState(""); const [newPass,setNewPass]=useState(""); const [newPass2,setNewPass2]=useState("");
-  const [notifClases,setNotifClases]=useState(true); const [notifPagos,setNotifPagos]=useState(true); const [notifMensajes,setNotifMensajes]=useState(false);
+  const [passBusy,setPassBusy]=useState(false);
+  const [passResult,setPassResult]=useState(null); // {ok,message} from changePassword
   const iS={width:"100%",padding:"10px 12px",borderRadius:12,border:"1.5px solid "+C.border,fontSize:13,boxSizing:"border-box",background:C.white,color:C.text,outline:"none"};
   const packTypeLabel=(t)=>t==="individual"?"Individual":t==="combo"?"Combo clases":"Mensual";
   const packIcon=(t)=>t==="individual"?"🎯":t==="combo"?"📦":"📅";
-  const TABS=[["general","👤 Perfil"],["security","🔒 Seguridad"],["notif","🔔 Notif."],["courts","🏟 Canchas"],["packages","💳 Paquetes"],["families","👨‍👩‍👧 Familias"]];
+  const TABS=[["general","👤 Perfil"],["security","🔒 Seguridad"],["courts","🏟 Canchas"],["packages","💳 Paquetes"],["families","👨‍👩‍👧 Familias"]];
+
+  const handleChangePassword=async()=>{
+    setPassBusy(true);setPassResult(null);
+    const result=await changePassword({client:supabase,currentPassword:oldPass,newPassword:newPass,confirmPassword:newPass2});
+    setPassBusy(false);setPassResult(result);
+    if(result.ok){setOldPass("");setNewPass("");setNewPass2("");}
+  };
 
   const handlePhotoChange=(e)=>{
     const file=e.target.files[0];
@@ -2964,40 +2973,18 @@ function ConfigScreen({ onClose, courts, setCourts, packages, setPackages, famil
         )}
 
         {section==="security"&&(
-          <>
-            <WhiteCard style={{marginBottom:14}}>
-              <div style={{fontSize:14,fontWeight:700,color:C.text,marginBottom:14}}>Cambiar contraseña</div>
-              {[{l:"Contraseña actual",v:oldPass,s:setOldPass},{l:"Nueva contraseña",v:newPass,s:setNewPass},{l:"Confirmar nueva",v:newPass2,s:setNewPass2}].map(f=>(
-                <div key={f.l} style={{marginBottom:12}}>
-                  <label style={{fontSize:12,color:C.blue2,fontWeight:700,display:"block",marginBottom:4}}>{f.l.toUpperCase()}</label>
-                  <input type="password" value={f.v} onChange={e=>f.s(e.target.value)} placeholder="••••••••" style={iS}/>
-                </div>
-              ))}
-              <button style={{width:"100%",padding:"12px",borderRadius:12,border:"none",background:"linear-gradient(135deg,#0D1B4B,#1A3DB5)",color:C.white,fontSize:14,cursor:"pointer",fontWeight:700,marginTop:4}}>Actualizar contraseña</button>
-            </WhiteCard>
-            <WhiteCard>
-              <div style={{fontSize:14,fontWeight:700,color:C.text,marginBottom:4}}>💳 Facturación</div>
-              <div style={{fontSize:12,color:C.mutedDark,marginBottom:12}}>Plan actual: <b>Pro</b></div>
-              {["Ver historial de pagos","Cambiar plan","Métodos de pago"].map(item=>(
-                <div key={item} style={{padding:"11px 0",borderBottom:"1px solid "+C.border,fontSize:14,color:C.text,cursor:"pointer",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
-                  {item}<span style={{color:C.mutedDark}}>{"›"}</span>
-                </div>
-              ))}
-            </WhiteCard>
-          </>
-        )}
-
-        {section==="notif"&&(
           <WhiteCard>
-            <div style={{fontSize:14,fontWeight:700,color:C.text,marginBottom:16}}>Notificaciones</div>
-            {[["Recordatorio de clases",notifClases,setNotifClases],["Alertas de pagos",notifPagos,setNotifPagos],["Nuevos mensajes",notifMensajes,setNotifMensajes]].map(([label,val,setter])=>(
-              <div key={label} style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"12px 0",borderBottom:"1px solid "+C.border}}>
-                <span style={{fontSize:14,color:C.text}}>{label}</span>
-                <div onClick={()=>setter(v=>!v)} style={{width:44,height:24,borderRadius:12,background:val?"linear-gradient(135deg,"+C.blue2+","+C.blue3+")":"#DDD",cursor:"pointer",position:"relative",transition:"background 0.2s"}}>
-                  <div style={{position:"absolute",top:2,left:val?22:2,width:20,height:20,borderRadius:"50%",background:C.white,transition:"left 0.2s"}}></div>
-                </div>
+            <div style={{fontSize:14,fontWeight:700,color:C.text,marginBottom:14}}>Cambiar contraseña</div>
+            {[{l:"Contraseña actual",v:oldPass,s:setOldPass,a:"current-password"},{l:"Nueva contraseña",v:newPass,s:setNewPass,a:"new-password"},{l:"Confirmar nueva",v:newPass2,s:setNewPass2,a:"new-password"}].map(f=>(
+              <div key={f.l} style={{marginBottom:12}}>
+                <label style={{fontSize:12,color:C.blue2,fontWeight:700,display:"block",marginBottom:4}}>{f.l.toUpperCase()}</label>
+                <input type="password" autoComplete={f.a} aria-label={f.l} value={f.v} onChange={e=>{f.s(e.target.value);setPassResult(null);}} placeholder="••••••••" style={iS}/>
               </div>
             ))}
+            {passResult&&(
+              <div role="status" style={{marginBottom:10,padding:10,borderRadius:10,fontSize:12,background:passResult.ok?"#E8F5E9":"#FFEBEE",border:"1px solid "+(passResult.ok?"#C8E6C9":"#FFCDD2"),color:passResult.ok?"#2E7D32":"#C62828"}}>{passResult.message}</div>
+            )}
+            <button onClick={handleChangePassword} disabled={passBusy} style={{width:"100%",padding:"12px",borderRadius:12,border:"none",background:"linear-gradient(135deg,#0D1B4B,#1A3DB5)",color:C.white,fontSize:14,cursor:passBusy?"default":"pointer",opacity:passBusy?0.6:1,fontWeight:700,marginTop:4}}>{passBusy?"Actualizando...":"Actualizar contraseña"}</button>
           </WhiteCard>
         )}
 
