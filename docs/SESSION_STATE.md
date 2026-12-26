@@ -1,5 +1,12 @@
 SESSION_STATE.md — IziCoach
 
+# Current task — BUG-SETTINGS-01 coach Configuración: PR open, not merged / not deployed (2026-12-26)
+
+- Branch `fix/coach-settings-real-controls` from `origin/main` `8571bdf`; changed: `src/App.jsx`,
+  `src/auth/changePassword.js` + test, docs. Details and verification in docs/BUGS.md BUG-SETTINGS-01.
+- Owner authorized commit + PR. Next: owner authorization for merge / deploy. Then one real password change with a QA account
+  (not verified against real Supabase Auth).
+
 # Last task — BUG-INVITE-01 Home «INVITAR ALUMNOS» → student picker + real QR: DONE (merged and deployed 2026-12-12), final registration test pending
 
 - PR menawebmail-hub/izicoach#7 merged into `main` as `816782c` (branch `feat/home-invite-student-qr`: `6e7ca1d` picker +
