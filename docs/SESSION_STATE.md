@@ -1,13 +1,20 @@
 SESSION_STATE.md — IziCoach
 
-# Current task — BUG-SETTINGS-01 coach Configuración: PR open, not merged / not deployed (2026-12-26)
+# Current task — «Olvidé mi contraseña»: PR open, not merged / not deployed (2026-12-26)
 
-- Branch `fix/coach-settings-real-controls` from `origin/main` `8571bdf`; changed: `src/App.jsx`,
-  `src/auth/changePassword.js` + test, docs. Details and verification in docs/BUGS.md BUG-SETTINGS-01.
-- Owner authorized commit + PR. Next: owner authorization for merge / deploy. Then one real password change with a QA account
-  (not verified against real Supabase Auth).
+- Branch `feat/password-recovery` from `origin/main` `069b6f0`. Details in docs/BUGS.md (FEATURE section).
+- Owner authorized commit + PR. Next: owner authorization for merge / deploy, then a real recovery email test.
+- Supabase (2026-12-26): redirect `https://app.izicoach.app/**`; custom SMTP via Resend (`mail.izicoach.app`, 30 emails/h);
+  Spanish confirm and reset templates; real sign-up email delivered and confirmed; Confirm email ON; Free plan.
+- A Vercel Preview origin must also be in the Supabase redirect list, or the recovery link lands on production.
 
-# Last task — BUG-INVITE-01 Home «INVITAR ALUMNOS» → student picker + real QR: DONE (merged and deployed 2026-12-12), final registration test pending
+# Previous task — BUG-SETTINGS-01 coach Configuración: DONE (merged and deployed 2026-12-26)
+
+- PR menawebmail-hub/izicoach#8 merged into `main` as `069b6f0` (`138f4e9`); production serves `index-DEzFaI2P.js`
+  (sha256 = local build of main). The owner tested the password change on the Vercel Preview: works.
+- Open (not started): student portal password form ignores «Contraseña actual».
+
+# Previous task — BUG-INVITE-01 Home «INVITAR ALUMNOS» → student picker + real QR: DONE (merged and deployed 2026-12-12), final registration test pending
 
 - PR menawebmail-hub/izicoach#7 merged into `main` as `816782c` (branch `feat/home-invite-student-qr`: `6e7ca1d` picker +
   QR, `9da2847` CÓDIGO box wraps on phones); production serves `index-B50diMQS.js` on app.izicoach.app (izicoach.app

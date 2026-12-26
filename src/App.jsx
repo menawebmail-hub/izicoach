@@ -18,6 +18,7 @@ import { classPaymentLimits, isPayableClassQuantity } from "./payments/classPaym
 import { loadChatGroups, saveChatGroups } from "./chat/chatGroupsStorage.js";
 import { inviteQrPath } from "./invites/inviteQr.js";
 import { changePassword } from "./auth/changePassword.js";
+import { ForgotPasswordForm } from "./auth/PasswordRecovery.jsx";
 import { resolveRescheduleChain, resolveComboDateStatus, traceRescheduleHistory } from "./schedule/rescheduleChain.js";
 import { applyReleaseToClassRow, applyReleaseToCombo, countAttendedSlots, findPendingReleaseCompletions, releaseMessage, releaseStateOf, resolveReleasableDate } from "./schedule/releaseReprogrammedDate.js";
 import { applyFusedRepairToClassRow, findFusedGroups, fusedMessage, planFusedRepair, rescheduleDestinationConflict, shortDate } from "./schedule/fusedChains.js";
@@ -3275,11 +3276,14 @@ function AuthFlow({ onLogin, registerStudentFromInvite, loginStudentFromInvite }
             <input className="izi-auth-input izi-login-input" type="password" autoComplete="current-password" aria-label="Contraseña" value={pass} onChange={e=>setPass(e.target.value)} placeholder="CONTRASEÑA" style={loginIS} onKeyDown={e=>e.key==="Enter"&&handleLogin()}/>
             {err&&<div style={{background:"rgba(229,57,53,0.3)",borderRadius:10,padding:"10px 14px",fontSize:13,color:"#FFCDD2",marginBottom:16}}>{err}</div>}
             <button onClick={handleLogin} disabled={loading} style={{width:"100%",padding:"14px",borderRadius:14,border:"none",background:"#fff",color:"#1A3DB5",fontSize:15,cursor:"pointer",fontWeight:800,marginBottom:16,opacity:loading?0.7:1}}>{loading?"Entrando...":"Iniciar sesión"}</button>
+            <button onClick={()=>{setScreen("forgot");setErr("");}} style={{display:"block",margin:"-8px auto 12px",background:"none",border:"none",color:"#fff",fontSize:13,fontWeight:700,cursor:"pointer",minHeight:40}}>¿Olvidaste tu contraseña?</button>
             <div style={{textAlign:"center",fontSize:13,color:"rgba(255,255,255,0.75)"}}>¿No tenés cuenta?</div>
             <div style={{textAlign:"center",marginTop:6}}>
               <button onClick={()=>{setScreen("register");setErr("");}} style={{background:"#65CE5A",border:"none",borderRadius:10,cursor:"pointer",padding:"10px 26px",minHeight:40,fontSize:14,color:"#fff",fontWeight:700,letterSpacing:0.4}}>REGISTRARME</button>
             </div>
           </>
+        ):screen==="forgot"?(
+          <ForgotPasswordForm client={supabase} initialEmail={email} onBack={()=>setScreen("login")}/>
         ):pendingCoachConfirmation?(
           <div style={{background:"rgba(255,255,255,0.15)",borderRadius:12,padding:"16px",textAlign:"center"}}>
             <div style={{fontSize:16,fontWeight:800,color:"#fff",marginBottom:8}}>Revisá tu correo</div>
