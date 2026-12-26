@@ -758,7 +758,23 @@ behind them.
 ### Verification
 `src/auth/changePassword.test.js` (4); `npm test` 242/242; build; oxlint 364 (unchanged); local harness 452/477, 25
 failures (same count as the known pre-existing ones). Browser preview with synthetic data and stubbed auth endpoints:
-wrong current password refused, correct one updates and clears the fields. **Not verified** against real Supabase Auth.
+wrong current password refused, correct one updates and clears the fields. The owner then tested the change on the Vercel
+Preview against real Supabase Auth: works. Merged (PR #8, `069b6f0`) and deployed 2026-12-26 (`index-DEzFaI2P.js`).
 
 ### Not included
 The student portal's password form still ignores «Contraseña actual». No «Olvidé mi contraseña» flow exists.
+
+---
+
+## FEATURE — «¿Olvidaste tu contraseña?» (2026-12-26)
+
+- Login link → `ForgotPasswordForm` → `resetPasswordForEmail` with `redirectTo = <origin><path>?reset=1`; the answer
+  never says whether the account exists.
+- `src/main.jsx` reads the URL before the Supabase client clears the hash (`detectRecovery`, `src/auth/passwordRecovery.js`):
+  a recovery link mounts only `ResetPasswordScreen` (no `AuthProvider`/app). The form is offered only if the session
+  belongs to the user in the link; expired links show a notice. After saving, other devices are signed out.
+- **Supabase settings it depends on:** redirect list allows `https://app.izicoach.app/**`; custom SMTP via Resend
+  (`mail.izicoach.app`, 30 emails/h) with Spanish confirm and reset templates, set 2026-12-26. A real sign-up email was
+  delivered and confirmed that day.
+- **Verified:** `passwordRecovery.test.js` (5); `npm test` 247/247; build; oxlint 364; browser preview with stubbed
+  Supabase. **Not verified:** a real email and link.
