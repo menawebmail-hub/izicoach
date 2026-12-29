@@ -803,3 +803,16 @@ The student portal's password form still ignores «Contraseña actual». No «Ol
   inline instead of `alert()`, and after success the student stays on Config instead of jumping to Inicio.
 - **Verified:** `npm test` 250/250; build; local harness `student-password.jsdom.test.mjs` 1/1 (real component and real
   verifier client, Auth HTTP stubbed). **Not verified:** a real student login.
+
+---
+
+## FEATURE — Error reporting and error screen (2026-12-29)
+
+- `src/monitoring/`: `sentry.js` (init, production builds only, off while `DSN` is empty), `scrub.js` (what may leave
+  the browser), `ErrorScreen.jsx` (boundary around the whole app in `main.jsx`; replaces the blank page).
+- Privacy: no breadcrumbs, user, cookies, headers, bodies or query strings; URL fragment removed (recovery tokens);
+  emails and phone-like numbers redacted from messages. Names inside an error message would not be detected.
+- Only crashes and uncaught errors are reported; handled failures (e.g. a sync error shown in the banner) are not.
+- **Verified:** `npm test` 252/252; build; browser with a dummy DSN (event content inspected before sending) and a
+  forced render crash. A test event was accepted by the real
+  Sentry project (EU region). The owner received the email alert. **Not verified:** an error from the deployed app.
