@@ -1,5 +1,13 @@
 SESSION_STATE.md — IziCoach
 
+# Current task — Resize photos on upload: PR open, not merged / not deployed (2026-12-29)
+
+- Branch `fix/resize-photos` from `origin/main` `d8c3f64`. Details in docs/BUGS.md (BUG-PHOTO-01).
+- Next: owner tries a real photo upload on the Vercel Preview, then authorizes merge / deploy.
+- Open: photos already stored are not shrunk (separate task, needs authorization: it rewrites real data).
+- Legal pages are paused in local commit on `feat/legal-pages` (not pushed, do not merge). That commit also holds the
+  notes that password recovery is merged and tested by the owner; the section below is older than that.
+
 # Current task — «Olvidé mi contraseña»: PR open, not merged / not deployed (2026-12-26)
 
 - Branch `feat/password-recovery` from `origin/main` `069b6f0`. Details in docs/BUGS.md (FEATURE section).

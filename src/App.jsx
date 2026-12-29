@@ -19,6 +19,7 @@ import { loadChatGroups, saveChatGroups } from "./chat/chatGroupsStorage.js";
 import { inviteQrPath } from "./invites/inviteQr.js";
 import { changePassword } from "./auth/changePassword.js";
 import { ForgotPasswordForm } from "./auth/PasswordRecovery.jsx";
+import { handlePhotoFile } from "./photos/resizePhoto.js";
 import { resolveRescheduleChain, resolveComboDateStatus, traceRescheduleHistory } from "./schedule/rescheduleChain.js";
 import { applyReleaseToClassRow, applyReleaseToCombo, countAttendedSlots, findPendingReleaseCompletions, releaseMessage, releaseStateOf, resolveReleasableDate } from "./schedule/releaseReprogrammedDate.js";
 import { applyFusedRepairToClassRow, findFusedGroups, fusedMessage, planFusedRepair, rescheduleDestinationConflict, shortDate } from "./schedule/fusedChains.js";
@@ -2894,13 +2895,7 @@ function ConfigScreen({ onClose, courts, setCourts, packages, setPackages, famil
     if(result.ok){setOldPass("");setNewPass("");setNewPass2("");}
   };
 
-  const handlePhotoChange=(e)=>{
-    const file=e.target.files[0];
-    if(!file) return;
-    const reader=new FileReader();
-    reader.onload=(ev)=>setProfPhoto(ev.target.result);
-    reader.readAsDataURL(file);
-  };
+  const handlePhotoChange=(e)=>handlePhotoFile(e,setProfPhoto);
 
   const handleSaveProfile=async()=>{
     setProfSaving(true);setProfError(false);
@@ -3563,7 +3558,7 @@ function NewStudentModal({ onClose, onSave }) {
   const [photo,setPhoto]=useState(null);
   const iS={width:"100%",padding:"14px 16px",borderRadius:12,border:"none",fontSize:14,boxSizing:"border-box",background:C.blueL,color:C.text,outline:"none"};
   const initials=name.trim().split(" ").filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase()||"?";
-  const handlePhoto=(e)=>{const file=e.target.files[0];if(file){const r=new FileReader();r.onload=ev=>setPhoto(ev.target.result);r.readAsDataURL(file);}};
+  const handlePhoto=(e)=>handlePhotoFile(e,setPhoto);
   return (
     <div style={{position:"fixed",top:0,left:0,right:0,bottom:0,background:"rgba(0,0,0,0.55)",zIndex:500,display:"flex",alignItems:"flex-end"}}>
       <div style={{background:C.white,borderRadius:"24px 24px 0 0",padding:"24px 20px",paddingBottom:"calc(140px + env(safe-area-inset-bottom, 34px))",width:"100%",maxHeight:"90vh",overflowY:"auto",boxSizing:"border-box"}}>
@@ -4158,7 +4153,7 @@ function Students({ students, onAdd, onUpdate, onAddStudentDirect, onDelete, onC
                 <label htmlFor="editAvInput" style={{position:"absolute",bottom:0,right:0,width:28,height:28,borderRadius:"50%",background:C.blue2,border:"2px solid "+C.white,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer"}}>
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={C.white} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
                 </label>
-                <input id="editAvInput" type="file" accept="image/*" style={{display:"none"}} onChange={e=>{const file=e.target.files[0];if(file){const r=new FileReader();r.onload=ev=>setEditS({...editS,photo:ev.target.result});r.readAsDataURL(file);}}}/>
+                <input id="editAvInput" type="file" accept="image/*" style={{display:"none"}} onChange={e=>{const id=editS.id;handlePhotoFile(e,photo=>setEditS(prev=>prev&&prev.id===id?{...prev,photo}:prev));}}/>
               </div>
               {editS.photo&&<button onClick={()=>setEditS({...editS,photo:null})} style={{marginTop:8,background:"none",border:"none",cursor:"pointer",fontSize:12,color:C.mutedDark,textDecoration:"underline"}}>Eliminar foto</button>}
             </div>
@@ -9880,7 +9875,7 @@ function StudentApp({ student: initialStudent, onExit, classes=[], notifications
                 <label htmlFor="stuAvInput" style={{position:"absolute",bottom:0,right:0,width:28,height:28,borderRadius:"50%",background:C.blue2,border:"2px solid "+C.white,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer"}}>
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke={C.white} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
                 </label>
-                <input id="stuAvInput" type="file" accept="image/*" style={{display:"none"}} onChange={e=>{const file=e.target.files[0];if(file){const r=new FileReader();r.onload=ev=>setStudent({...student,photo:ev.target.result});r.readAsDataURL(file);}}}/>
+                <input id="stuAvInput" type="file" accept="image/*" style={{display:"none"}} onChange={e=>handlePhotoFile(e,photo=>setStudent(prev=>({...prev,photo})))}/>
               </div>
               <div style={{fontSize:14,fontWeight:700,color:C.text}}>{student.name}</div>
               {student.photo&&<button onClick={()=>setStudent({...student,photo:null})} style={{background:"none",border:"none",cursor:"pointer",fontSize:12,color:C.mutedDark,textDecoration:"underline",marginTop:4}}>Eliminar foto</button>}
@@ -10042,7 +10037,7 @@ function OnboardingFlow({ onComplete, saveFailed }) {
               <label htmlFor="obAvInput" aria-label="Subir foto" style={{position:"absolute",bottom:0,right:0,width:30,height:30,borderRadius:"50%",background:"#65CE5A",border:"2px solid #fff",boxShadow:"0 2px 6px rgba(0,0,0,0.2)",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer"}}>
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
               </label>
-              <input id="obAvInput" type="file" accept="image/*" style={{display:"none"}} onChange={e=>{const f=e.target.files[0];if(f){const r=new FileReader();r.onload=ev=>setProfPhoto(ev.target.result);r.readAsDataURL(f);}}}/>
+              <input id="obAvInput" type="file" accept="image/*" style={{display:"none"}} onChange={e=>handlePhotoFile(e,setProfPhoto)}/>
             </div>
             <div style={{fontSize:12,color:"rgba(255,255,255,0.6)",marginTop:8}}>Subí tu foto (opcional)</div>
           </div>
