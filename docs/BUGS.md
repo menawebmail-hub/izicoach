@@ -778,3 +778,17 @@ The student portal's password form still ignores «Contraseña actual». No «Ol
   delivered and confirmed that day.
 - **Verified:** `passwordRecovery.test.js` (5); `npm test` 247/247; build; oxlint 364; browser preview with stubbed
   Supabase. **Not verified:** a real email and link.
+
+---
+
+## BUG-PHOTO-01 — Uploaded photos stored at full size (2026-12-29)
+
+- **Root cause:** the five photo inputs (coach settings, onboarding, new student, edit student, portal profile) saved
+  `FileReader.readAsDataURL` of the original file into `coach_data` / `coaches`, several MB per phone photo.
+- **Fix:** `src/photos/resizePhoto.js`: long side max 512px, JPEG 0.82, white background, EXIF rotation kept by `<img>`.
+  An image the browser cannot decode shows an alert and leaves the current photo. All five inputs use `handlePhotoFile`.
+- **Do not** read a photo input with `FileReader` directly.
+- **Verified:** `npm test` 250/250; build; module in the browser with generated images (4032×3024 → 512×384, 37 KB;
+  EXIF orientation 6; transparent PNG; invalid file). **Not verified:** the upload buttons in a logged-in screen, a real
+  iPhone photo.
+- **Not covered:** photos already stored keep their size.
