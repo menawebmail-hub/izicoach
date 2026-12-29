@@ -1,9 +1,15 @@
 SESSION_STATE.md — IziCoach
 
-# Current task — Resize photos on upload: PR open, not merged / not deployed (2026-12-29)
+# Current task — Student portal password check: PR open, not merged / not deployed (2026-12-29)
+
+- Branch `fix/student-password` from `main` `64cad44`. Details in docs/BUGS.md (BUG-PORTAL-PASS-01).
+- Next: owner tries it on the Vercel Preview with the TEST portal login, then authorizes merge / deploy.
+
+# Previous task — Resize photos on upload: DONE (merged and deployed 2026-12-29), real upload not confirmed
 
 - Branch `fix/resize-photos` from `origin/main` `d8c3f64`. Details in docs/BUGS.md (BUG-PHOTO-01).
-- Next: owner tries a real photo upload on the Vercel Preview, then authorizes merge / deploy.
+- PR menawebmail-hub/izicoach#10 merged as `64cad44`; production serves `index-BRUVlkiB.js` (sha256 = local build of main).
+- Pending: the owner has not confirmed a real photo upload (iPhone).
 - Open: photos already stored are not shrunk (separate task, needs authorization: it rewrites real data).
 - Legal pages are paused in local commit on `feat/legal-pages` (not pushed, do not merge). That commit also holds the
   notes that password recovery is merged and tested by the owner; the section below is older than that.

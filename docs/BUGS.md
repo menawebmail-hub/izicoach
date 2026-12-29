@@ -792,3 +792,14 @@ The student portal's password form still ignores «Contraseña actual». No «Ol
   EXIF orientation 6; transparent PNG; invalid file). **Not verified:** the upload buttons in a logged-in screen, a real
   iPhone photo.
 - **Not covered:** photos already stored keep their size.
+
+---
+
+## BUG-PORTAL-PASS-01 — Student password change ignored «Contraseña actual» (2026-12-29)
+
+- **Root cause:** the portal form called `supabase.auth.updateUser` directly, so anyone holding an open session could
+  change the password with any value in the first field.
+- **Fix:** `StudentApp` now uses `changePassword` (`src/auth/changePassword.js`), same as coach settings. Messages show
+  inline instead of `alert()`, and after success the student stays on Config instead of jumping to Inicio.
+- **Verified:** `npm test` 250/250; build; local harness `student-password.jsdom.test.mjs` 1/1 (real component and real
+  verifier client, Auth HTTP stubbed). **Not verified:** a real student login.

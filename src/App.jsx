@@ -9468,7 +9468,15 @@ function StudentApp({ student: initialStudent, onExit, classes=[], notifications
   const [alerts,setAlerts]=useState([]);
   const [unreadChatCount,setUnreadChatCount]=useState(0);
   const [oldPass,setOldPass]=useState(""); const [newPass,setNewPass]=useState(""); const [newPass2,setNewPass2]=useState("");
+  const [passBusy,setPassBusy]=useState(false);
+  const [passResult,setPassResult]=useState(null); // {ok,message} from changePassword
   const combo=getCombo(student); const rem=getRem(student);
+  const handleChangePassword=async()=>{
+    setPassBusy(true);setPassResult(null);
+    const result=await changePassword({client:supabase,currentPassword:oldPass,newPassword:newPass,confirmPassword:newPass2});
+    setPassBusy(false);setPassResult(result);
+    if(result.ok){setOldPass("");setNewPass("");setNewPass2("");}
+  };
 
   // Send message from student to coach
   const send=async()=>{
@@ -9901,13 +9909,16 @@ function StudentApp({ student: initialStudent, onExit, classes=[], notifications
             {/* Password */}
             <WhiteCard style={{marginBottom:14}}>
               <div style={{fontSize:13,fontWeight:700,color:C.text,marginBottom:12}}>🔒 Cambiar contraseña</div>
-              {[{l:"Contraseña actual",v:oldPass,s:setOldPass},{l:"Nueva contraseña",v:newPass,s:setNewPass},{l:"Confirmar nueva",v:newPass2,s:setNewPass2}].map(f=>(
+              {[{l:"Contraseña actual",v:oldPass,s:setOldPass,a:"current-password"},{l:"Nueva contraseña",v:newPass,s:setNewPass,a:"new-password"},{l:"Confirmar nueva",v:newPass2,s:setNewPass2,a:"new-password"}].map(f=>(
                 <div key={f.l} style={{marginBottom:10}}>
                   <label style={{fontSize:12,color:C.blue2,fontWeight:700,display:"block",marginBottom:4}}>{f.l.toUpperCase()}</label>
-                  <input type="password" value={f.v} onChange={e=>f.s(e.target.value)} placeholder="••••••••" style={{width:"100%",padding:"11px 14px",borderRadius:10,border:"1.5px solid "+C.border,fontSize:14,boxSizing:"border-box",color:C.text,background:C.bg,outline:"none"}}/>
+                  <input type="password" autoComplete={f.a} aria-label={f.l} value={f.v} onChange={e=>{f.s(e.target.value);setPassResult(null);}} placeholder="••••••••" style={{width:"100%",padding:"11px 14px",borderRadius:10,border:"1.5px solid "+C.border,fontSize:14,boxSizing:"border-box",color:C.text,background:C.bg,outline:"none"}}/>
                 </div>
               ))}
-              <button onClick={async()=>{if(!newPass||newPass!==newPass2){alert("Las contraseñas no coinciden.");return;}if(newPass.length<6){alert("Mínimo 6 caracteres.");return;}const {error}=await supabase.auth.updateUser({password:newPass});if(error){alert("Error: "+error.message);}else{setOldPass("");setNewPass("");setNewPass2("");setTab("home");}}} style={{width:"100%",padding:"12px",borderRadius:12,border:"none",background:"linear-gradient(135deg,#0D1B4B,#1A3DB5)",color:C.white,fontSize:14,cursor:"pointer",fontWeight:700,marginTop:4}}>Actualizar contraseña</button>
+              {passResult&&(
+                <div role="status" style={{marginBottom:10,padding:10,borderRadius:10,fontSize:12,background:passResult.ok?"#E8F5E9":"#FFEBEE",border:"1px solid "+(passResult.ok?"#C8E6C9":"#FFCDD2"),color:passResult.ok?"#2E7D32":"#C62828"}}>{passResult.message}</div>
+              )}
+              <button onClick={handleChangePassword} disabled={passBusy} style={{width:"100%",padding:"12px",borderRadius:12,border:"none",background:"linear-gradient(135deg,#0D1B4B,#1A3DB5)",color:C.white,fontSize:14,cursor:passBusy?"default":"pointer",opacity:passBusy?0.6:1,fontWeight:700,marginTop:4}}>{passBusy?"Actualizando...":"Actualizar contraseña"}</button>
             </WhiteCard>
 
             <button onClick={onExit} style={{width:"100%",padding:"13px",borderRadius:12,border:"none",background:"#FFF0F0",color:"#D32F2F",fontSize:14,cursor:"pointer",fontWeight:700}}>Cerrar sesión</button>
