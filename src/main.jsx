@@ -7,6 +7,10 @@ import { AdminApp } from './admin/AdminApp.jsx'
 import { ResetPasswordScreen } from './auth/PasswordRecovery.jsx'
 import { detectRecovery } from './auth/passwordRecovery.js'
 import { supabase } from './services/supabaseClient.js'
+import { startErrorReporting } from './monitoring/sentry.js'
+import { AppErrorBoundary } from './monitoring/ErrorScreen.jsx'
+
+startErrorReporting()
 
 // Admin-1: static path check at mount only, no client-side navigation yet —
 // that's an Admin-2 routing decision. AdminApp owns its own auth listener,
@@ -22,6 +26,7 @@ const recovery = isAdminPath ? null : detectRecovery(window.location, window.ses
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
+    <AppErrorBoundary>
     {isAdminPath ? (
       <AdminApp />
     ) : recovery ? (
@@ -31,5 +36,6 @@ createRoot(document.getElementById('root')).render(
         <App />
       </AuthProvider>
     )}
+    </AppErrorBoundary>
   </StrictMode>,
 )

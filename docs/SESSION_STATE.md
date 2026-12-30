@@ -1,9 +1,17 @@
 SESSION_STATE.md — IziCoach
 
-# Current task — Student portal password check: PR open, not merged / not deployed (2026-12-29)
+# Current task — Error reporting with Sentry: PR open, not merged / not deployed (2026-12-29)
+
+- Branch `feat/error-monitoring` from `main` `4e06b30`. Owner chose Sentry (free Developer plan).
+- DSN set; a test event was accepted and the owner received the email alert (2026-12-29). Next: owner turns on
+  «Prevent Storing of IP Addresses», then authorizes merge / deploy.
+- Before publishing the legal pages (`feat/legal-pages`): name Sentry as a provider in docs/legal/PRIVACIDAD.md.
+
+# Previous task — Student portal password check: DONE (merged and deployed 2026-12-29), real login not confirmed
 
 - Branch `fix/student-password` from `main` `64cad44`. Details in docs/BUGS.md (BUG-PORTAL-PASS-01).
-- Next: owner tries it on the Vercel Preview with the TEST portal login, then authorizes merge / deploy.
+- PR menawebmail-hub/izicoach#11 merged as `4e06b30`; production serves `index-WJSkHyUH.js` (sha256 = local build of main).
+- Pending: the owner has not confirmed a change with a real student login.
 
 # Previous task — Resize photos on upload: DONE (merged and deployed 2026-12-29), real upload not confirmed
 
