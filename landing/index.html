@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IziCoach — Tus clases, alumnos y cobros en un solo lugar</title>
+<meta name="description" content="IziCoach ayuda a instructores independientes a organizar su agenda, sus alumnos y sus cobros desde el teléfono. Gratis hasta 10 alumnos.">
+<link rel="icon" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0D1B4B;--blue:#1A3DB5;--bright:#2C5EF7;--green:#65CE5A;--ink:#101632;--muted:#5B6484;--tint:#F4F6FD;--line:#E3E7F5}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);line-height:1.6;background:#fff}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+a{color:inherit;text-decoration:none}
+.btn{display:inline-block;padding:15px 26px;border-radius:14px;font-weight:800;font-size:15px;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn-green{background:var(--green);color:#06210A}
+.btn-ghost{border:1.5px solid rgba(255,255,255,.35);color:#fff}
+header{background:radial-gradient(1100px 600px at 85% 10%,#2C5EF7 0,transparent 60%),linear-gradient(160deg,#08123A,#0D1B4B 45%,#1A3DB5);color:#fff;overflow:hidden}
+nav{display:flex;align-items:center;justify-content:space-between;padding:20px 0;gap:16px}
+nav img{width:74px;display:block}
+nav .links{display:flex;gap:26px;align-items:center;font-size:14px;font-weight:600}
+nav .links a:not(.btn){opacity:.8}
+nav .btn{padding:10px 18px;font-size:14px}
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center;padding:48px 0 80px}
+.pill{display:inline-flex;align-items:center;gap:8px;background:rgba(101,206,90,.16);border:1px solid rgba(101,206,90,.45);color:#BFF3B8;border-radius:99px;padding:6px 14px;font-size:13px;font-weight:700}
+h1{font-size:clamp(36px,4.8vw,52px);line-height:1.05;letter-spacing:-1.8px;margin:20px 0 18px;font-weight:900}
+h1 span{color:var(--green)}
+.lead{font-size:18px;opacity:.82;max-width:500px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+.note{font-size:13px;opacity:.65;margin-top:14px}
+.phone{width:290px;margin:0 auto;background:#0A0F26;border-radius:44px;padding:10px;box-shadow:0 40px 80px rgba(0,0,0,.45);transform:rotate(2deg)}
+.screen{background:var(--tint);border-radius:36px;overflow:hidden;color:var(--ink)}
+.top{background:linear-gradient(135deg,#0D1B4B,#1A3DB5);color:#fff;padding:26px 18px 18px}
+.top small{opacity:.7;font-size:11px;font-weight:700;letter-spacing:1px}
+.top b{display:block;font-size:21px}
+.body{padding:14px;display:grid;gap:10px;min-height:390px;align-content:start}
+.card{background:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 2px 8px rgba(13,27,75,.07);display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px}
+.card b{display:block;font-size:14px}
+.card small{color:var(--muted)}
+.tag{font-size:11px;font-weight:800;border-radius:99px;padding:4px 9px;white-space:nowrap}
+.ok{background:#EDFBEC;color:#2E7D32}.warn{background:#FFF4E0;color:#A86400}.info{background:#EEF2FF;color:var(--blue)}
+section{padding:84px 0}
+.tint{background:var(--tint)}
+h2{font-size:clamp(28px,3.6vw,40px);letter-spacing:-1px;line-height:1.15;font-weight:900;text-align:center}
+.sub{text-align:center;color:var(--muted);max-width:560px;margin:14px auto 44px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.feature{background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px}
+.feature i{display:flex;width:46px;height:46px;border-radius:13px;background:#EEF2FF;align-items:center;justify-content:center;margin-bottom:16px}
+.feature svg{width:23px;height:23px;fill:none;stroke:var(--blue);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.feature h3{font-size:17px;margin-bottom:6px}
+.feature p{font-size:14.5px;color:var(--muted)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+.split h2{text-align:left}
+.split ul{list-style:none;margin-top:22px;display:grid;gap:12px}
+.split li{display:flex;gap:10px}
+.split li::before{content:"✓";color:#2E9E36;font-weight:900}
+.split .phone{transform:rotate(-2deg)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;counter-reset:s}
+.step{background:#fff;border-radius:20px;padding:26px;border:1px solid var(--line)}
+.step::before{counter-increment:s;content:counter(s);display:flex;width:38px;height:38px;border-radius:50%;background:var(--green);color:#06210A;font-weight:900;align-items:center;justify-content:center;margin-bottom:14px}
+.step p{font-size:14.5px;color:var(--muted)}
+.plans{display:grid;grid-template-columns:repeat(2,minmax(0,340px));justify-content:center;gap:20px}
+.plan{border:1px solid var(--line);border-radius:24px;padding:32px;background:#fff}
+.plan.main{border:2px solid var(--blue);box-shadow:0 20px 50px rgba(26,61,181,.14)}
+.price{font-size:40px;font-weight:900;letter-spacing:-1px;margin:8px 0 2px}
+.plan p{color:var(--muted);font-size:14.5px}
+.plan .btn{margin-top:22px;width:100%;text-align:center}
+.faq{max-width:720px;margin:0 auto;display:grid;gap:12px}
+details{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 22px}
+summary{font-weight:800;cursor:pointer}
+details p{color:var(--muted);margin-top:10px;font-size:15px}
+.final{background:linear-gradient(135deg,#0D1B4B,#1A3DB5);color:#fff;text-align:center}
+.final p{opacity:.8;margin:14px 0 28px}
+footer{background:#08123A;color:#fff;padding:36px 0;font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;opacity:.75}
+@media(max-width:860px){
+  .hero,.split{grid-template-columns:1fr}
+  .hero{text-align:center;padding-top:24px}
+  .lead{margin:0 auto}.cta{justify-content:center}
+  .grid,.steps,.plans{grid-template-columns:1fr}
+  nav .links a:not(.btn){display:none}
+  section{padding:60px 0}
+}
+
+header{position:relative;background:#0B66B8}
+header .court{position:absolute;inset:-20px 0;width:100%;height:calc(100% + 40px);animation:drift 18s ease-in-out infinite alternate}
+header::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,20,62,.66),rgba(6,60,140,.20) 55%,rgba(6,24,70,.35))}
+header>.wrap,header .stage{position:relative;z-index:1}
+.hero{display:block;text-align:center;padding:34px 0 40px;animation:rise .8s ease both}
+.hero h1{font-size:clamp(34px,5vw,58px);max-width:880px;margin:18px auto 14px}
+.hero .lead{margin:0 auto;max-width:620px;opacity:.95}
+.hero .cta{justify-content:center}
+.hero .note{opacity:.85}
+.stage{height:calc(430px * var(--k,1));overflow:hidden}
+.fan{position:absolute;left:50%;top:0;width:1140px;height:430px;transform-origin:top center;transform:translateX(-50%) scale(var(--k,1))}
+.dev{position:absolute;width:270px;animation:enter 1s cubic-bezier(.2,.8,.2,1) both}
+.d1{left:-28px;top:100px;z-index:1;animation-delay:.55s}
+.d2{left:185px;top:66px;z-index:2;animation-delay:.35s}
+.d3{left:425px;top:18px;width:290px;z-index:3;animation-delay:.15s}
+.d4{left:690px;top:66px;z-index:2;animation-delay:.35s}
+.d5{left:902px;top:100px;z-index:1;animation-delay:.55s}
+.float{animation:float 6s ease-in-out infinite}
+.d2 .float{animation-delay:-1.2s}.d3 .float{animation-delay:-2.4s}.d4 .float{animation-delay:-3.6s}.d5 .float{animation-delay:-4.8s}
+.glassframe{height:520px;background:#F1F3FB;border:7px solid #07090F;border-radius:34px;overflow:hidden;color:var(--ink);text-align:left;font-size:11px;line-height:1.35;box-shadow:0 24px 50px rgba(0,0,0,.45);transition:transform .35s,box-shadow .35s}
+.dev:hover{z-index:5}.dev:hover .glassframe{transform:translateY(-14px) scale(1.03);box-shadow:0 36px 60px rgba(0,0,0,.55)}
+.glassframe em,.glassframe i,.glassframe u,.glassframe s{font-style:normal;text-decoration:none}
+.bar{background:#000;color:#fff;display:flex;justify-content:space-between;align-items:center;padding:12px 16px 10px}
+.brand{font-weight:800;font-size:16px}.brand i{color:var(--green)}
+.hd{background:linear-gradient(135deg,#0D1B4B,#1A3DB5);color:#fff;padding:12px 16px}
+.hd b{display:block;font-size:15px}.hd small{opacity:.7}
+.pad{padding:10px 12px;display:grid;gap:8px}
+.box,.row{background:#fff;border-radius:12px;padding:10px;box-shadow:0 1px 5px rgba(13,27,75,.08)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.row.slim{padding:7px 10px}
+.t{font-size:9.5px;font-weight:800;border-radius:99px;padding:3px 8px;white-space:nowrap}
+.t.blue{background:#EEF2FF;color:var(--blue)}.t.green{background:#EDFBEC;color:#2E7D32}.t.red{background:#FFEBEE;color:#C62828}.t.orange{background:#FFF4E0;color:#A86400}
+.chips{display:flex;gap:5px;flex-wrap:wrap}
+.seg{display:flex;gap:6px}.seg em{padding:5px 14px;border-radius:99px;background:#fff;font-weight:700;color:var(--muted)}.seg em.on{background:var(--blue);color:#fff}
+.seg.wide em{flex:1;text-align:center;border-radius:9px}
+.month{text-align:center}.month b{margin:0 14px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;margin-top:8px}
+.cal i{color:var(--muted);font-size:9.5px}.cal span{padding:5px 0;border-radius:8px}
+.cal span.cl{font-weight:800;color:var(--blue);background:#EEF2FF}.cal span.sel{background:var(--blue);color:#fff;font-weight:800;animation:pulse 2.4s ease-in-out infinite}
+.input{background:#fff;border-radius:10px;padding:8px 10px;color:#9AA2BD}
+.who{display:flex;align-items:center;gap:8px}.who>div{flex:1}.who b,.who small{display:block}.who small{color:var(--muted)}
+.who u,.hi u{width:30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:9px;text-align:center;font-size:8.5px}
+.kpis div{background:#F4F6FD;border-radius:8px;padding:5px 0}.kpis b{display:block;font-size:15px}
+.kpis .red{background:#FFEBEE;color:#C62828}.kpis .green{background:#EDFBEC;color:#2E7D32}.kpis .blue{background:#EEF2FF;color:var(--blue)}
+.prog{height:5px;background:#E3E7F5;border-radius:9px;margin:9px 0;overflow:hidden}
+.prog s{display:block;height:100%;background:var(--green);animation:grow 2.2s 1s ease both}
+.btns{display:flex;gap:6px}.btns em{flex:1;text-align:center;padding:7px;border-radius:9px;border:1.5px solid var(--green);font-weight:800;color:#2E7D32}.btns em.g{background:#43A047;border-color:#43A047;color:#fff}
+.hero-card{background:linear-gradient(160deg,#0D1B4B,#1A3DB5);color:#fff;padding:12px 14px;display:grid;gap:9px}
+.hi{display:flex;align-items:center;gap:9px}.hi>div{flex:1}.hi small{display:block;opacity:.7}.hi b{font-size:14px}
+.hi em{background:rgba(255,255,255,.15);border-radius:99px;padding:4px 9px;font-weight:700}
+.glass{background:rgba(255,255,255,.14);border-radius:13px;padding:10px 12px}.glass small{display:block;opacity:.75;font-size:9.5px}
+.glass strong{display:block;font-size:25px;text-align:center;margin:3px 0 7px}.tri{display:grid;grid-template-columns:1.3fr .7fr 1fr;text-align:center}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:10px 12px 0}
+.tiles div{background:linear-gradient(160deg,#65CE5A,#2E9E36);color:#fff;border-radius:13px;padding:12px 4px;text-align:center;font-size:19px}.tiles b{display:block;font-size:9.5px;text-transform:uppercase;margin-top:5px}
+.money{display:grid;grid-template-columns:1fr 1fr;gap:7px}.money div{border-radius:12px;padding:10px;color:#fff}.money small{display:block;opacity:.85}.money b{font-size:13px}
+.money .in{background:#3FAE46}.money .out{background:#E0524A}
+.net{background:#0D1B4B;color:#fff;border-radius:12px;padding:10px;text-align:center}.net small{display:block;opacity:.7}.net b{font-size:19px}
+.chart{display:flex;align-items:flex-end;gap:8px;height:90px}.chart s{flex:1;background:linear-gradient(#2C5EF7,#1A3DB5);border-radius:5px 5px 0 0;transform-origin:bottom;animation:bars 1.6s 1s ease both}
+.label{font-size:9.5px;font-weight:800;color:var(--muted);letter-spacing:1px;text-align:center}
+@keyframes enter{from{opacity:0;transform:translateY(140px)}to{opacity:1;transform:none}}
+@keyframes float{50%{transform:translateY(-10px)}}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes drift{from{transform:translateX(-12px) scale(1.04)}to{transform:translateX(12px) scale(1.08)}}
+@keyframes grow{from{width:0}}
+@keyframes bars{from{transform:scaleY(0)}}
+@keyframes pulse{50%{box-shadow:0 0 0 4px rgba(26,61,181,.25)}}
+h1,h2,h3,.price{font-family:"Sora","Avenir Next",-apple-system,sans-serif}
+h1{font-weight:800;letter-spacing:-2px}h2{font-weight:700;letter-spacing:-1.2px}
+/* horizontal logo on a white bar */
+.topnav{position:relative;z-index:2;background:#fff;border-bottom:3px solid var(--green)}
+.topnav nav{padding:14px 0;color:var(--ink)}
+.topnav nav img{width:220px;height:auto}
+.topnav .btn{background:var(--blue);color:#fff;border:0}
+.brand-img{height:22px;display:block}
+footer img{width:140px;display:block}
+footer .wrap{align-items:center;opacity:1}
+@media(max-width:860px){.topnav nav img{width:175px}}
+.phone.real{width:310px;padding:9px}
+.phone.real .screen{height:628px;border-radius:36px;background:#000}
+.phone.real iframe{width:390px;height:838px;border:0;transform:scale(.749);transform-origin:top left;pointer-events:none;display:block}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="topnav"><div class="wrap">
+    <nav>
+      <img src="logo-horizontal.png" alt="IziCoach">
+      <div class="links"><a href="#funciones">Funciones</a><a href="#alumnos">Portal del alumno</a><a href="#precios">Precios</a><a class="btn" href="https://app.izicoach.app">Ingresar</a></div>
+    </nav>
+</div></div>
+<header>
+  <svg class="court" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .22 0"/></filter></defs><rect width="1200" height="800" fill="#0B66B8"/><rect width="1200" height="800" filter="url(#grain)"/><g stroke="#fff" stroke-width="9" fill="none" opacity=".85"><path d="M-40 330 L700 60 L1260 175"/><path d="M1250 40 L420 560 L860 840"/><path d="M700 60 L420 560" opacity=".35"/></g></svg>
+  <div class="wrap">
+    <div class="hero">
+      <span class="pill">Para instructores independientes: tenis, pádel, natación, entrenamiento y más</span>
+      <h1>Vos enseñá.<br><span>Izi</span> se ocupa del resto.</h1>
+      <p class="lead">Agenda, asistencia, alumnos y cobros en un solo lugar. Más tiempo dando clases y menos haciendo cuentas.</p>
+      <div class="cta"><a class="btn btn-green" href="https://app.izicoach.app/?registro">Empezar gratis</a><a class="btn btn-ghost" href="#funciones">Ver cómo funciona</a></div>
+      <p class="note">Gratis hasta 10 alumnos · Funciona en el navegador de tu teléfono</p>
+    </div>
+  </div>
+  <div class="stage" aria-label="Pantallas de IziCoach con datos ficticios"><div class="fan"><div class="dev d1"><div class="float"><div class="glassframe"><div class="bar"><img class="brand-img" src="logo-white.png" alt="izicoach"><span class="dots">⚙ &nbsp;↪</span></div><div class="hd"><b>Agenda</b><small>Septiembre</small></div><div class="pad"><div class="seg"><em class="on">Mensual</em><em>Semanal</em></div><div class="box"><div class="month">‹ <b>Septiembre 2026</b> ›</div><div class="cal"><i>Lu</i><i>Ma</i><i>Mi</i><i>Ju</i><i>Vi</i><i>Sá</i><i>Do</i><span></span><span class="">1</span><span class="cl">2</span><span class="">3</span><span class="cl">4</span><span class="">5</span><span class="">6</span><span class="cl">7</span><span class="">8</span><span class="cl">9</span><span class="">10</span><span class="cl">11</span><span class="">12</span><span class="">13</span><span class="cl">14</span><span class="">15</span><span class="cl">16</span><span class="">17</span><span class="cl">18</span><span class="">19</span><span class="">20</span><span class="cl">21</span><span class="">22</span><span class="sel">23</span><span class="">24</span><span class="cl">25</span><span class="">26</span><span class="">27</span><span class="cl">28</span><span class="">29</span><span class="cl">30</span></div></div><div class="row"><b>17:00 · Martina</b><em class="t blue">Programada</em></div><div class="row"><b>18:30 · Grupo Juniors</b><em class="t blue">Programada</em></div></div></div></div></div><div class="dev d2"><div class="float"><div class="glassframe"><div class="bar"><img class="brand-img" src="logo-white.png" alt="izicoach"><span class="dots">⚙ &nbsp;↪</span></div><div class="hd"><b>Cobros</b><small>Estado de cobros por alumno</small></div><div class="pad"><div class="chips"><em class="t blue">31 activos</em><em class="t red">1 en mora</em><em class="t green">30 mensuales</em></div><div class="input">Buscar alumno o grupo…</div><div class="box"><div class="who"><u>M</u><div><b>Martina</b><small>Lun, Mié, Vie · 08:00</small></div></div><div class="kpis"><div class="red"><b>2</b>No pagadas</div><div class="green"><b>2</b>Pagadas</div><div><b>4</b>Realizadas</div><div class="blue"><b>4</b>Restantes</div></div><div class="prog"><s style="width:50%"></s></div><div class="btns"><em class="g">Detalles de pagos</em><em>Recordatorio</em></div></div><div class="box"><div class="who"><u>L</u><div><b>Lucas</b><small>Mar, Jue · 17:00</small></div><em class="t green">Al día</em></div></div></div></div></div></div><div class="dev d3"><div class="float"><div class="glassframe"><div class="bar"><img class="brand-img" src="logo-white.png" alt="izicoach"><span class="dots">⚙ &nbsp;↪</span></div><div class="hero-card"><div class="hi"><u>C</u><div><small>Bienvenido</small><b>Coach Rojas</b></div><em>36 activos</em></div><div class="glass"><small>Balance del mes · Septiembre</small><strong>₲ 25.150.000</strong><div class="tri"><div><small>Ingresos</small><b style="color:#7DE370">₲ 25.150.000</b></div><div><small>Gastos</small><b>—</b></div><div><small>A cobrar</small><b>2 alumnos</b></div></div></div><div class="glass"><small>Clases dadas</small><b>12 clases</b></div></div><div class="tiles"><div>＋<b>Crear<br>nueva clase</b></div><div>₲<b>Ver<br>cobros</b></div><div>↗<b>Invitar<br>alumnos</b></div></div><div class="pad"><div class="row"><b>Próxima clase · 17:00</b><em class="t blue">Martina</em></div></div></div></div></div><div class="dev d4"><div class="float"><div class="glassframe"><div class="bar"><img class="brand-img" src="logo-white.png" alt="izicoach"><span class="dots">⚙ &nbsp;↪</span></div><div class="hd"><b>Finanzas</b><small>Resumen financiero del mes</small></div><div class="pad"><div class="chips"><em class="t blue">10 clases este mes</em><em class="t green">₲ 20.050.000 cobrado</em></div><div class="seg wide"><em class="on">Vista mensual</em><em>Vista anual</em></div><div class="box month">‹ <b>Septiembre 2026</b> ›</div><div class="money"><div class="in"><small>Ingresos</small><b>₲ 20.050.000</b></div><div class="out"><small>Gastos</small><b>Sin gastos</b></div></div><div class="net"><small>Balance neto — Septiembre</small><b>₲ 20.050.000</b></div><div class="box chart"><s style="height:40%"></s><s style="height:55%"></s><s style="height:48%"></s><s style="height:70%"></s><s style="height:64%"></s><s style="height:92%"></s></div></div></div></div></div><div class="dev d5"><div class="float"><div class="glassframe"><div class="bar"><img class="brand-img" src="logo-white.png" alt="izicoach"><span class="dots">⚙ &nbsp;↪</span></div><div class="hd"><b>Detalle de pagos</b><small>Martina · Combo 8</small></div><div class="pad"><div class="row"><b>Forma de pago</b><em class="t blue">Efectivo</em></div><div class="label">FECHAS DE CLASE</div><div class="row slim"><b>Miércoles 16 Sep</b><em class="t green">Realizada</em></div><div class="row slim"><b>Viernes 18 Sep</b><em class="t green">Realizada</em></div><div class="row slim"><b>Lunes 21 Sep</b><em class="t green">Realizada</em></div><div class="row slim"><b>Miércoles 23 Sep</b><em class="t green">Realizada</em></div><div class="row slim"><b>Viernes 25 Sep</b><em class="t orange">Programada</em></div><div class="row slim"><b>Lunes 28 Sep</b><em class="t orange">Programada</em></div><div class="row slim"><b>Miércoles 30 Sep</b><em class="t orange">Programada</em></div></div></div></div></div></div></div>
+</header>
+
+<section id="funciones">
+  <div class="wrap">
+    <h2>Todo lo que tu semana necesita</h2>
+    <p class="sub">Pensado para cómo trabaja un instructor: entre clase y clase, desde el teléfono.</p>
+    <div class="grid">
+      <div class="feature"><i><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></i><h3>Agenda clara</h3><p>Clases individuales y grupales, con reprogramaciones y pausas sin perder el historial.</p></div>
+      <div class="feature"><i><svg viewBox="0 0 24 24"><path d="M22 11.1V12a10 10 0 11-5.9-9.1"/><path d="M22 4L12 14l-3-3"/></svg></i><h3>Asistencia en un toque</h3><p>Marcá quién vino y las clases del combo se descuentan solas.</p></div>
+      <div class="feature"><i><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 11h20"/></svg></i><h3>Cobros sin confusiones</h3><p>Por clase, por combo o mensual. Sabés quién pagó, quién debe y cuánto.</p></div>
+      <div class="feature"><i><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0114 0M17 4a4 4 0 010 8M22 21a7 7 0 00-4-6.3"/></svg></i><h3>Alumnos y familias</h3><p>La ficha de cada alumno y los hermanos agrupados para cobrar junto.</p></div>
+      <div class="feature"><i><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></i><h3>Tus números</h3><p>Ingresos, gastos y resultado del mes, con informe de cobros en Excel.</p></div>
+      <div class="feature"><i><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></i><h3>Avisos y chat</h3><p>Hablá con tus alumnos y enviales avisos sin mezclar todo con tu chat personal.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="alumnos" class="tint">
+  <div class="wrap split">
+    <div>
+      <h2>Tus alumnos también lo tienen claro</h2>
+      <ul>
+        <li>Entran con un código QR que les mostrás en clase.</li>
+        <li>Ven sus próximas clases y las que les quedan.</li>
+        <li>Consultan sus pagos sin tener que preguntarte.</li>
+        <li>Te escriben desde el mismo lugar.</li>
+      </ul>
+    </div>
+    <div class="phone real" aria-label="Pantalla del portal del alumno con datos ficticios"><div class="screen"><iframe src="portal.html" title="Portal del alumno" tabindex="-1" scrolling="no" loading="lazy"></iframe></div></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Empezás hoy mismo</h2>
+    <p class="sub">Sin instalaciones ni capacitaciones.</p>
+    <div class="steps">
+      <div class="step"><h3>Creá tu cuenta</h3><p>Con tu correo. Elegís tu especialidad, lugares y precios.</p></div>
+      <div class="step"><h3>Cargá tus alumnos</h3><p>Agregalos y armá sus clases de la semana.</p></div>
+      <div class="step"><h3>Invitalos</h3><p>Escanean tu QR y ya ven sus clases y pagos.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="precios" class="tint">
+  <div class="wrap">
+    <h2>Precios simples</h2>
+    <p class="sub">Probalo con tus alumnos reales antes de pagar nada.</p>
+    <div class="plans">
+      <div class="plan main"><h3>Gratis</h3><div class="price">₲ 0</div><p>Hasta 10 alumnos, con agenda, cobros y portal del alumno.</p><a class="btn btn-green" href="https://app.izicoach.app/?registro">Empezar gratis</a></div>
+      <div class="plan"><h3>Más de 10 alumnos</h3><div class="price">Pronto</div><p>Avisaremos el precio antes de cobrar. Nada se cobra sin que lo aceptes.</p><a class="btn" style="border:1.5px solid var(--line)" href="mailto:soporte@izicoach.app">Consultanos</a></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Preguntas frecuentes</h2>
+    <p class="sub">¿Otra duda? Escribinos a soporte@izicoach.app.</p>
+    <div class="faq">
+      <details open><summary>¿Tengo que instalar algo?</summary><p>No. IziCoach se usa desde el navegador del teléfono o la computadora.</p></details>
+      <details><summary>¿IziCoach cobra a mis alumnos por mí?</summary><p>No. Vos cobrás como siempre (efectivo, transferencia o tarjeta) e IziCoach lleva el registro.</p></details>
+      <details><summary>¿Sirve para mi actividad?</summary><p>Sí. Es para quien da clases por su cuenta: deporte, entrenamiento u otra especialidad. La elegís al crear tu cuenta.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="final">
+  <div class="wrap">
+    <h2>Tu próxima clase, mejor organizada</h2>
+    <p>Creá tu cuenta en minutos. Gratis hasta 10 alumnos.</p>
+    <a class="btn btn-green" href="https://app.izicoach.app/?registro">Empezar gratis</a>
+  </div>
+</section>
+
+<footer><div class="wrap"><img src="logo-white.png" alt="IziCoach"><span>© 2026 IziCoach · Paraguay</span><a href="mailto:soporte@izicoach.app">soporte@izicoach.app</a></div></footer>
+<script>
+// Scale the fan of screens to the window; on phones the side screens run off the edges.
+function fit(){document.documentElement.style.setProperty("--k",Math.min(1,Math.max(innerWidth/1140,innerWidth<700?innerWidth/600:0.6)))}
+addEventListener("resize",fit);fit();
+</script>
+</body>
+</html>

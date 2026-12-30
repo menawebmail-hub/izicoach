@@ -3092,7 +3092,9 @@ function TimePicker({value, onChange, style}) {
 
 function AuthFlow({ onLogin, registerStudentFromInvite, loginStudentFromInvite }) {
   const inviteCode=new URLSearchParams(window.location.search).get("invite")||"";
-  const [screen,setScreen]=useState(inviteCode?"register_student":"login");
+  // ?registro opens the coach sign-up directly (the website's «Empezar gratis» button).
+  const wantsSignup=new URLSearchParams(window.location.search).has("registro");
+  const [screen,setScreen]=useState(inviteCode?"register_student":wantsSignup?"register":"login");
   const [email,setEmail]=useState(""); const [pass,setPass]=useState(""); const [name,setName]=useState("");
   const [err,setErr]=useState(""); const [loading,setLoading]=useState(false);
   const [inviteInfo,setInviteInfo]=useState(null);
