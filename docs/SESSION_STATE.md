@@ -1,10 +1,20 @@
 SESSION_STATE.md — IziCoach
 
-# Current task — Error reporting with Sentry: PR open, not merged / not deployed (2026-12-29)
+# Current task — Website (landing) + `?registro` link: PR open, not merged / not published (2026-12-30)
+
+- Branch `feat/signup-link` from `main` `7f0ab2c`: `?registro` opens the coach sign-up (`AuthFlow`). Next: commit / PR on
+  authorization.
+- `landing/`: one-page site, to be a second Vercel project (Root Directory `landing`, domain `www.izicoach.app`); audience is independent instructors (not academies,
+  not only tennis). `portal.html` is the real student portal rendered with invented data. Pending: owner approval, Vercel
+  plan (Hobby is non-commercial). If it takes `izicoach.app`, invite links must still reach `app.izicoach.app`.
+
+# Previous task — Error reporting with Sentry: DONE (merged and deployed 2026-12-30)
 
 - Branch `feat/error-monitoring` from `main` `4e06b30`. Owner chose Sentry (free Developer plan).
 - DSN set; a test event was accepted and the owner received the email alert (2026-12-29). Next: owner turns on
   «Prevent Storing of IP Addresses», then authorizes merge / deploy.
+- PR menawebmail-hub/izicoach#12 merged as `7f0ab2c`; production serves `index-DRWsqgLB.js` (sha256 = local build of main).
+- Pending: IP storage setting in Sentry not confirmed by the owner.
 - Before publishing the legal pages (`feat/legal-pages`): name Sentry as a provider in docs/legal/PRIVACIDAD.md.
 
 # Previous task — Student portal password check: DONE (merged and deployed 2026-12-29), real login not confirmed
