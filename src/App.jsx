@@ -12305,26 +12305,25 @@ export default function App() {
   // failure falls through to its own retry screen below instead of spinning forever.
   const awaitingBusinessData=(mode==="coach"||mode==="student_portal")&&!dataReadyForCurrentIdentity&&!dataLoadFailedForCurrentIdentity;
   const loadingScreen=(
-    <div style={{width:"100vw",height:"100vh",position:"fixed",top:0,left:0,display:"flex",alignItems:"center",justifyContent:"center",background:"linear-gradient(135deg,#0D1B4B,#1A3DB5)",zIndex:9999}}>
-      <div style={{textAlign:"center",color:"#fff"}}>
-        <style>{`
-          @keyframes iziBounce {
-            0%,100%{transform:scale(1);opacity:1}
-            50%{transform:scale(1.12);opacity:0.85}
-          }
-          @keyframes iziDot {
-            0%,80%,100%{transform:scale(0.4);opacity:0.3}
-            40%{transform:scale(1);opacity:1}
-          }
-        `}</style>
-        <div style={{fontSize:42,fontWeight:900,letterSpacing:-2,marginBottom:20,animation:"iziBounce 1.5s ease-in-out infinite"}}>
-          izi<span style={{color:"#65CE5A"}}>coach</span>
-        </div>
-        <div style={{display:"flex",gap:8,justifyContent:"center"}}>
-          {[0,1,2].map(i=>(
-            <div key={i} style={{width:10,height:10,borderRadius:"50%",background:"#65CE5A",animation:`iziDot 1.2s ease-in-out ${i*0.2}s infinite`}}/>
-          ))}
-        </div>
+    <div style={{position:"fixed",inset:0,display:"flex",alignItems:"center",justifyContent:"center",background:"linear-gradient(135deg,#0D1B4B,#1A3DB5)",zIndex:9999}}>
+      {/* :root background covers the strip iOS can leave uncovered below a fixed layer. */}
+      <style>{`
+        :root{background:#1A3DB5}
+        .izi-z{animation:iziZ 2.4s infinite;transform-origin:50% 100%;transform-box:fill-box}
+        .izi-dot{animation:iziDrop 2.4s infinite}
+        @keyframes iziZ{0%{transform:scaleY(0);opacity:0}22%{transform:scaleY(1.08);opacity:1}30%,90%{transform:scaleY(1);opacity:1}100%{opacity:0}}
+        @keyframes iziDrop{0%,20%{transform:translateY(-105px);opacity:0}40%{transform:translateY(0);opacity:1}48%{transform:translateY(-18px)}56%,90%{transform:translateY(0);opacity:1}100%{opacity:0}}
+        @keyframes iziDot{0%,80%,100%{transform:scale(0.4);opacity:0.3}40%{transform:scale(1);opacity:1}}
+        @media (prefers-reduced-motion:reduce){.izi-z,.izi-dot{animation:none}}
+      `}</style>
+      <svg role="img" aria-label="Cargando izicoach" width="62" height="90" viewBox="187 -2 191 277" fill="#65CE5A" style={{overflow:"visible"}}>
+        <circle className="izi-dot" cx="287" cy="33" r="34"/>
+        <path className="izi-z" d="M187 88Q233 97 282 97Q332 97 377.5 88V150Q348 164 323 184L296 201.5Q338 203 377.5 211V273.5Q332 264 282 264Q233 264 187 273.5V210.5Q230 190 267 160Q227 159 187 150Z"/>
+      </svg>
+      <div style={{position:"absolute",top:"calc(50% + 68px)",left:0,right:0,display:"flex",gap:8,justifyContent:"center"}}>
+        {[0,1,2].map(i=>(
+          <div key={i} style={{width:10,height:10,borderRadius:"50%",background:"#65CE5A",animation:`iziDot 1.2s ease-in-out ${i*0.2}s infinite`}}/>
+        ))}
       </div>
     </div>
   );
