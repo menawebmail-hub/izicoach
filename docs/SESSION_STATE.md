@@ -1,12 +1,15 @@
 SESSION_STATE.md — IziCoach
 
-# Current task — Website (landing) + `?registro` link: PR open, not merged / not published (2026-12-30)
+# Loading animation with the Z (2026-12-31): published; iPhone check of the white strip pending
 
-- Branch `feat/signup-link` from `main` `7f0ab2c`: `?registro` opens the coach sign-up (`AuthFlow`). Next: commit / PR on
-  authorization.
-- `landing/`: one-page site, to be a second Vercel project (Root Directory `landing`, domain `www.izicoach.app`); audience is independent instructors (not academies,
-  not only tennis). `portal.html` is the real student portal rendered with invented data. Pending: owner approval, Vercel
-  plan (Hobby is non-commercial). If it takes `izicoach.app`, invite links must still reach `app.izicoach.app`.
+- Branch `feat/loading-animation`: `loadingScreen` in `App.jsx` now shows the Z mark (option B, no wordmark, three dots kept);
+  `:root` background added while loading against the white strip seen on iPhone.
+
+# Website (landing): DONE — live at https://www.izicoach.app (2026-12-30)
+
+- Vercel project `izicoach-web` (same repo, Root Directory `landing`, preset Other); pushes to `main` redeploy it.
+- `izicoach.app` still redirects to `app.izicoach.app` with the query string (invites keep working).
+- Open: Vercel team is on Hobby (non-commercial) — upgrade before charging; hero phone screens are hand-drawn mockups.
 
 # Previous task — Error reporting with Sentry: DONE (merged and deployed 2026-12-30)
 
